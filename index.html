@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostelX | Management Upgrade</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* --- 1. DESIGN SYSTEM --- */
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+            --danger: #ef4444;
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --bg-body: #f3f4f6;
+            --bg-white: #ffffff;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-body); color: var(--text-main); height: 100vh; overflow: hidden; }
+        .hidden { display: none !important; }
+
+        /* --- 2. AUTHENTICATION --- */
+        .login-wrapper { height: 100vh; display: grid; place-items: center; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); }
+        .auth-container { text-align: center; width: 100%; max-width: 800px; padding: 20px; }
+        .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .role-card { background: white; padding: 2rem 1rem; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); cursor: pointer; transition: 0.3s; border: 2px solid transparent; }
+        .role-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .login-box { background: white; padding: 2.5rem; border-radius: 16px; width: 100%; max-width: 400px; margin: 0 auto; text-align: left; animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 3. LAYOUT --- */
+        .app-container { display: grid; grid-template-columns: 260px 1fr; height: 100vh; }
+        .sidebar { background: var(--bg-white); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem; }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; }
+        .nav-item { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; color: var(--text-light); border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: 500; margin-bottom: 0.5rem; }
+        .nav-item:hover { background: #f9fafb; color: var(--text-main); }
+        .nav-item.active { background: #eff6ff; color: var(--primary); font-weight: 600; }
+        .main-content { overflow-y: auto; padding: 2rem; position: relative; }
+
+        /* --- 4. COMPONENTS --- */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        
+        .stat-card { background: var(--bg-white); padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; height: 140px; }
+        .stat-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .stat-icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 1rem; }
+        .stat-value { font-size: 2rem; font-weight: 700; margin-top: auto; }
+        .icon-orange { background: #fff7ed; color: var(--warning); }
+        .icon-green { background: #ecfdf5; color: var(--success); }
+        .icon-blue { background: #eff6ff; color: var(--primary); }
+        .icon-purple { background: #f5f3ff; color: var(--purple); }
+
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .history-table th { text-align: left; padding: 12px; color: var(--text-light); font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+        .history-table td { padding: 12px; font-size: 0.9rem; border-bottom: 1px solid var(--border); }
+        .status-badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+        
+        .content-card { background: var(--bg-white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+        .dashboard-split { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; }
+
+        input, select, textarea { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 1rem; }
+        .btn-primary { background: var(--primary); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; width: 100%; }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text-main); padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+        .btn-outline:hover { background: #f9fafb; border-color: var(--primary); color: var(--primary); }
+
+        .star-rating { font-size: 2rem; color: #ddd; cursor: pointer; transition: 0.2s; }
+        .star-rating.active { color: var(--warning); }
+        
+        .med-badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+        .med-avail { background: #ecfdf5; color: var(--success); }
+        .med-out { background: #fef2f2; color: var(--danger); }
+        .otp-display { font-size: 2rem; font-weight: 700; color: var(--success); letter-spacing: 5px; background: #ecfdf5; padding: 1rem; border-radius: 8px; text-align: center; }
+
+        .header-icons { display: flex; gap: 1.5rem; align-items: center; color: var(--text-light); }
+        .header-icon-btn { cursor: pointer; position: relative; transition: 0.2s; }
+        .header-icon-btn:hover { color: var(--primary); }
+        .notif-badge { position: absolute; top: -5px; right: -5px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; }
+
+        /* --- NEW STYLES FOR MANAGEMENT --- */
+        .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .cat-card { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; background: #f8fafc; }
+        .cat-title { font-weight: 600; color: var(--primary); margin-bottom: 0.5rem; display: flex; justify-content: space-between; }
+        .cat-list { list-style: none; padding: 0; }
+        .cat-item { font-size: 0.85rem; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; color: var(--text-main); }
+
+        /* --- NEW STYLES FOR FEES --- */
+        .fees-container { display: flex; flex-direction: column; gap: 1.5rem; }
+        .fees-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .fees-card { background: var(--bg-white); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+        .fees-total-bar { background: var(--purple); color: white; padding: 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 1.2rem; }
+        .fees-alert { background: #fef2f2; border: 1px solid #fecaca; padding: 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; color: var(--danger); font-weight: 500; }
+        
+        @media (max-width: 1024px) { .stats-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div id="authView" class="login-wrapper">
+        <div id="roleSelection" class="auth-container">
+            <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">HostelX</h1>
+            <p style="color: var(--text-light);">Select your role to access the portal</p>
+            <div class="role-grid">
+                <div class="role-card" onclick="showLoginForm('student')"><i class="fa-solid fa-user-graduate" style="color:var(--primary)"></i><h3>Student</h3></div>
+                <div class="role-card" onclick="showLoginForm('warden')"><i class="fa-solid fa-user-shield" style="color:var(--warning)"></i><h3>Warden</h3></div>
+                <div class="role-card" onclick="showLoginForm('security')"><i class="fa-solid fa-shield-halved" style="color:var(--danger)"></i><h3>Security</h3></div>
+                <div class="role-card" onclick="showLoginForm('admin')"><i class="fa-solid fa-chart-line" style="color:var(--purple)"></i><h3>Admin</h3></div>
+                <div class="role-card" onclick="showLoginForm('parent')"><i class="fa-solid fa-users" style="color:var(--success)"></i><h3>Parent</h3></div>
+            </div>
+        </div>
+
+        <div id="loginForm" class="login-box hidden">
+            <h2 id="loginTitle" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem;">Login</h2>
+            <label style="font-size:0.875rem; font-weight:500;">Username / ID</label>
+            <input type="text" id="inpUser" placeholder="Enter ID">
+            <label style="font-size:0.875rem; font-weight:500;">Password</label>
+            <input type="password" id="inpPass" placeholder="••••••••">
+            <button class="btn-primary" onclick="performLogin()">Sign In</button>
+            <div style="text-align: center; margin-top: 1rem; font-size: 0.85rem; cursor: pointer; color: var(--text-light);" onclick="backToRoles()">← Back to Roles</div>
+        </div>
+    </div>
+
+    <div id="appShell" class="app-container hidden">
+        <aside class="sidebar">
+            <div>
+                <div class="brand">
+                    <div style="background:var(--primary); color:white; width:32px; height:32px; border-radius:6px; display:grid; place-items:center;">H</div>
+                    <span>HostelX</span>
+                </div>
+                <nav id="dynamicSidebar" style="flex-grow: 1;"></nav>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                <img id="userAvatar" src="" style="width: 40px; height: 40px; border-radius: 50%;">
+                <div><h4 id="userNameDisplay" style="font-size: 0.9rem; font-weight: 600;">User</h4><p id="userRoleDisplay" style="font-size: 0.8rem; color: var(--text-light);">Role</p></div>
+                <i class="fa-solid fa-right-from-bracket" style="margin-left:auto; color:var(--danger); cursor:pointer;" onclick="logout()"></i>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <div class="page-title" id="pageHeader" style="font-size: 1.5rem; font-weight: 700;">Dashboard</div>
+                <div class="header-icons">
+                    <div class="header-icon-btn" onclick="showAnnouncements()" title="Announcements">
+                        <i class="fa-solid fa-bullhorn fa-lg"></i>
+                        <span class="notif-badge"></span>
+                    </div>
+                    <div class="header-icon-btn" title="Notifications">
+                        <i class="fa-regular fa-bell fa-lg"></i>
+                    </div>
+                </div>
+            </header>
+            <div id="contentArea"></div>
+        </main>
+    </div>
+
+<script>
+    // --- DATABASE ---
+    const DB = {
+        user: null,
+        activities: [
+            { type: 'Leave', desc: 'Approved for Dec 20', date: '2023-12-18', status: 'Approved' },
+            { type: 'Mess', desc: 'Rated Lunch 4/5', date: '2023-12-18', status: 'Submitted' }
+        ],
+        complaints: [
+             { id: 1, cat: 'Plumbing', desc: 'Leaky tap in 302', status: 'Pending', date: '2023-12-18' },
+             { id: 2, cat: 'Electrical', desc: 'Fan not working in 104', status: 'Resolved', date: '2023-12-15' },
+             { id: 3, cat: 'Carpentry', desc: 'Broken chair leg', status: 'Pending', date: '2023-12-19' },
+             { id: 4, cat: 'Furniture', desc: 'Cot squeaking', status: 'Pending', date: '2023-12-19' }
+        ],
+        leaves: [
+            { id: 101, student: 'Alex Johnson', reason: 'Family Function', status: 'Pending', otp: null, date: '2023-12-20' }
+        ],
+        medicines: [
+            { name: 'Paracetamol 650', stock: 50, status: 'Available' },
+            { name: 'Cetirizine', stock: 20, status: 'Available' },
+            { name: 'Bandages', stock: 0, status: 'Out of Stock' },
+            { name: 'Dolo 650', stock: 30, status: 'Available' },
+            { name: 'Cough Syrup', stock: 10, status: 'Available' },
+            { name: 'Volini Spray', stock: 5, status: 'Available' },
+            { name: 'ORS Packets', stock: 100, status: 'Available' },
+            { name: 'Vicks', stock: 0, status: 'Out of Stock' }
+        ],
+        medRequests: [
+            { student: 'Alex Johnson', med: 'Cough Syrup', date: '2023-12-18', status: 'Pending' },
+            { student: 'Priya Singh', med: 'Dolo 650', date: '2023-12-19', status: 'Ordered' }
+        ],
+        mess: { breakfast: 'Idli & Sambar', lunch: 'Rice, Dal, Curd', dinner: 'Chapati & Paneer' },
+        announcements: [
+            { title: 'Winter Vacation', desc: 'Hostel closes on Dec 24th.' },
+            { title: 'Mess Menu Change', desc: 'New menu applicable from Monday.' }
+        ],
+        students: ['Alex Johnson', 'Rahul Verma', 'Sneha Gupta', 'John Doe', 'Priya Singh'],
+        foodRatings: [
+            { student: 'Alex Johnson', rating: 4, comment: 'Good dal' },
+            { student: 'Rahul Verma', rating: 5, comment: 'Excellent' },
+            { student: 'Sneha Gupta', rating: 3, comment: 'Rice was dry' }
+        ],
+        stayRatings: [
+             { student: 'Alex Johnson', rating: 4, comment: 'Clean room' },
+             { student: 'John Doe', rating: 5, comment: 'Great facilities' }
+        ],
+        fees: { room: 8000, mess: 4500, electricity: 800, water: 300, maintenance: 500, wifi: 600 }
+    };
+
+    let selectedRole = '';
+    let currentRating = 0;
+
+    // --- AUTHENTICATION ---
+    function showLoginForm(role) {
+        selectedRole = role;
+        document.getElementById('roleSelection').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('loginTitle').innerText = `Login as ${role.charAt(0).toUpperCase() + role.slice(1)}`;
+        document.getElementById('inpUser').value = ''; document.getElementById('inpPass').value = '';
+    }
+    function backToRoles() {
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('roleSelection').classList.remove('hidden');
+    }
+    function performLogin() {
+        const user = document.getElementById('inpUser').value;
+        if(!user) return Swal.fire('Error', 'Username required', 'error');
+
+        DB.user = { role: selectedRole, name: user };
+        document.getElementById('authView').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        document.getElementById('userNameDisplay').innerText = user;
+        document.getElementById('userRoleDisplay').innerText = selectedRole.toUpperCase();
+        document.getElementById('userAvatar').src = `https://ui-avatars.com/api/?name=${user}&background=eff6ff&color=2563eb`;
+
+        renderSidebar(selectedRole);
+        if(selectedRole === 'student') navigate('s-dashboard');
+        else if(selectedRole === 'warden') navigate('w-dashboard');
+        else if(selectedRole === 'security') navigate('sec-verify');
+        else if(selectedRole === 'admin') navigate('a-dashboard');
+        else navigate('p-view');
+    }
+    function logout() { location.reload(); }
+
+    // --- SIDEBAR GENERATOR ---
+    function renderSidebar(role) {
+        const nav = document.getElementById('dynamicSidebar');
+        nav.innerHTML = '';
+        const menus = {
+            student: [
+                { id: 's-dashboard', icon: 'fa-border-all', label: 'Dashboard' },
+                { id: 's-fees', icon: 'fa-money-check-dollar', label: 'Fees & Payment' }, // NEW
+                { id: 's-complaints', icon: 'fa-clipboard', label: 'Complaints' },
+                { id: 's-leave', icon: 'fa-calendar-check', label: 'Leave Permission' },
+                { id: 's-health', icon: 'fa-briefcase-medical', label: 'Healthcare' },
+                { id: 's-mess', icon: 'fa-utensils', label: 'Mess Feedback' }
+            ],
+            warden: [
+                { id: 'w-dashboard', icon: 'fa-chart-pie', label: 'Overview' },
+                { id: 'w-food', icon: 'fa-utensils', label: 'Food Mgmt' },
+                { id: 'w-stay', icon: 'fa-bed', label: 'Stay Mgmt' },
+                { id: 'w-leaves', icon: 'fa-envelope-open-text', label: 'Leave Requests' },
+                { id: 'w-health', icon: 'fa-prescription-bottle-medical', label: 'Medical Requests' },
+                { id: 'w-complaints', icon: 'fa-list-check', label: 'Issues' }
+            ],
+            security: [ { id: 'sec-verify', icon: 'fa-shield-halved', label: 'Gate Verify' } ],
+            admin: [{ id: 'a-dashboard', icon: 'fa-gauge', label: 'System Admin' }],
+            parent: [{ id: 'p-view', icon: 'fa-eye', label: 'Student View' }]
+        };
+        menus[role].forEach(item => {
+            nav.innerHTML += `<div class="nav-item" onclick="navigate('${item.id}', this)"><i class="fa-solid ${item.icon}"></i> ${item.label}</div>`;
+        });
+        nav.firstElementChild.classList.add('active');
+    }
+
+    // --- NAVIGATION ROUTER ---
+    function navigate(pageId, el) {
+        if(el) { document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active')); el.classList.add('active'); }
+        const content = document.getElementById('contentArea');
+        const header = document.getElementById('pageHeader');
+
+        // === STUDENT MODULES ===
+        if(pageId === 's-dashboard') {
+            header.innerText = 'Dashboard';
+            content.innerHTML = renderStudentDash();
+        }
+        else if(pageId === 's-fees') { // NEW: FEES & PAYMENT
+            header.innerText = 'Fees & Payment';
+            const totalFee = DB.fees.room + DB.fees.mess + DB.fees.electricity + DB.fees.water + DB.fees.maintenance + DB.fees.wifi;
+            content.innerHTML = `
+                <div class="fees-container">
+                    <div class="content-card">
+                        <h3>Monthly Fee Structure</h3>
+                        <div class="fees-grid" style="margin-top:1rem;">
+                            <div class="fees-card"><strong>Room Rent</strong><br>₹${DB.fees.room}</div>
+                            <div class="fees-card"><strong>Mess Fees</strong><br>₹${DB.fees.mess}</div>
+                            <div class="fees-card"><strong>Electricity</strong><br>₹${DB.fees.electricity}</div>
+                            <div class="fees-card"><strong>Water</strong><br>₹${DB.fees.water}</div>
+                            <div class="fees-card"><strong>Maintenance</strong><br>₹${DB.fees.maintenance}</div>
+                            <div class="fees-card"><strong>WiFi</strong><br>₹${DB.fees.wifi}</div>
+                        </div>
+                        <div class="fees-total-bar">
+                            <span>Total Monthly Fee</span>
+                            <span>₹${totalFee}</span>
+                        </div>
+                    </div>
+
+                    <div class="fees-alert">
+                        <div style="display:flex; align-items:center; gap:0.75rem;"><i class="fa-solid fa-circle-exclamation fa-lg"></i> <span><strong>Outstanding Balance</strong><br>Please clear pending payments</span></div>
+                        <span style="font-size:1.2rem; font-weight:700;">₹${totalFee}</span>
+                    </div>
+
+                    <div class="content-card">
+                        <h3>Select Payments</h3>
+                        <div style="margin-top:1rem; display:flex; justify-content:space-between; align-items:center; border:1px solid var(--border); padding:1rem; border-radius:8px;">
+                            <div style="display:flex; align-items:center; gap:1rem;">
+                                <input type="checkbox" style="width:auto; margin-bottom:0;">
+                                <div><strong>December 2025</strong><br><small style="color:var(--text-light)"><i class="fa-regular fa-calendar"></i> Due: 05 Dec 2025</small></div>
+                            </div>
+                            <div style="text-align:right;">
+                                <strong style="font-size:1.2rem;">₹${totalFee}</strong><br>
+                                <span class="med-badge" style="background:#fff7ed; color:var(--warning);">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        else if(pageId === 's-complaints') {
+            header.innerText = 'Complaints';
+            content.innerHTML = `
+                <div class="dashboard-split">
+                    <div class="content-card">
+                        <h3>File Complaint</h3>
+                        <label style="font-size:0.85rem; font-weight:600;">Category</label>
+                        <select id="compCat" onchange="checkOther(this)">
+                            <option>Plumbing</option><option>Electrical</option><option>Carpentry</option><option>Cleaning</option><option>Furniture</option>
+                            <option value="other">Others (Specify)</option>
+                        </select>
+                        <input type="text" id="otherCatInput" class="hidden" placeholder="Specify category...">
+                        <textarea id="compDesc" rows="3" placeholder="Describe the issue..."></textarea>
+                        <button class="btn-primary" onclick="submitComplaint()">Submit</button>
+                    </div>
+                    <div class="content-card"><h3>History</h3>${DB.complaints.length === 0 ? '<p>No complaints filed.</p>' : DB.complaints.map(c => `<div style="padding:10px; border-bottom:1px solid #eee;"><strong>${c.cat}</strong> <span style="float:right; color:orange;">${c.status}</span><br><small>${c.desc}</small></div>`).join('')}</div>
+                </div>`;
+        }
+        else if(pageId === 's-mess') {
+            header.innerText = 'Mess';
+            currentRating = 0; 
+            content.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><strong>Breakfast</strong><br>${DB.mess.breakfast}</div>
+                    <div class="stat-card"><strong>Lunch</strong><br>${DB.mess.lunch}</div>
+                    <div class="stat-card"><strong>Dinner</strong><br>${DB.mess.dinner}</div>
+                </div>
+                <div class="content-card">
+                    <h3>Rate Today's Food</h3>
+                    <div style="margin: 1rem 0;">
+                        ${[1,2,3,4,5].map(i => `<i class="fa-solid fa-star star-rating" onclick="rateMess(${i})" id="star${i}"></i>`).join('')}
+                    </div>
+                    <textarea id="messComment" placeholder="Any suggestions?"></textarea>
+                    <button class="btn-primary" onclick="submitMess()">Submit Feedback</button>
+                </div>`;
+        }
+        else if(pageId === 's-health') {
+            header.innerText = 'Healthcare Center';
+            content.innerHTML = `
+                <div class="dashboard-split">
+                    <div class="content-card">
+                        <h3>Available Stock</h3>
+                        <div style="max-height: 400px; overflow-y: auto;">
+                            ${DB.medicines.map(m => `<div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee;"><div><strong>${m.name}</strong><br><small>Stock: ${m.stock}</small></div><span class="med-badge ${m.stock>0?'med-avail':'med-out'}">${m.status}</span></div>`).join('')}
+                        </div>
+                    </div>
+                    <div class="content-card">
+                        <h3>Request Medicine</h3>
+                        <input type="text" id="reqMedName" placeholder="Medicine Name">
+                        <button class="btn-primary" onclick="requestMedicine()">Request</button>
+                    </div>
+                </div>`;
+        }
+        else if(pageId === 's-leave') {
+            header.innerText = 'Leave Permission';
+            const myRequest = DB.leaves.find(l => l.student === DB.user.name && (l.status === 'Pending' || l.status === 'Approved'));
+            let statusHTML = '';
+            
+            if (myRequest) {
+                if(myRequest.status === 'Pending') {
+                    statusHTML = `<div class="content-card" style="text-align:center; border:2px solid var(--warning); background:#fffbeb;"><div style="font-size:3rem; color:var(--warning); margin-bottom:1rem;"><i class="fa-regular fa-clock"></i></div><h3>Request Pending</h3><p style="color:var(--text-light);">Waiting for Warden approval.</p></div>`;
+                } else if (myRequest.status === 'Approved') {
+                    statusHTML = `<div class="content-card" style="text-align:center; border:2px solid var(--success); background:#f0fdf4;"><div style="font-size:3rem; color:var(--success); margin-bottom:1rem;"><i class="fa-regular fa-circle-check"></i></div><h3>Gate Pass Active</h3><p>Show OTP to Security</p><div class="otp-display">${myRequest.otp}</div></div>`;
+                }
+            } else {
+                statusHTML = `<div class="content-card"><h3>Apply for Leave</h3><label style="font-size:0.85rem; font-weight:600;">Date</label><input type="date" id="leaveDate"><label style="font-size:0.85rem; font-weight:600;">Reason</label><textarea id="leaveReason" rows="3"></textarea><button class="btn-primary" onclick="applyLeave()">Request</button></div>`;
+            }
+            content.innerHTML = `<div class="dashboard-split"><div>${statusHTML}</div><div><div class="content-card"><h3>Instructions</h3><p style="color:var(--text-light);">Apply 24hrs in advance. OTP generated after approval.</p></div></div></div>`;
+        }
+
+        // === WARDEN MODULES ===
+        else if(pageId === 'w-food') {
+            header.innerText = 'Food Management';
+            const avgRating = (DB.foodRatings.reduce((acc, curr) => acc + curr.rating, 0) / DB.foodRatings.length).toFixed(1);
+            content.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-header"><span class="stat-title">Plates Served</span><div class="stat-icon icon-blue"><i class="fa-solid fa-utensils"></i></div></div><div class="stat-value">452</div></div>
+                    <div class="stat-card"><div class="stat-header"><span class="stat-title">Complaints</span><div class="stat-icon icon-orange"><i class="fa-solid fa-circle-exclamation"></i></div></div><div class="stat-value">3</div></div>
+                    <div class="stat-card"><div class="stat-header"><span class="stat-title">Avg Rating</span><div class="stat-icon icon-green"><i class="fa-solid fa-star"></i></div></div><div class="stat-value">${avgRating} / 5</div></div>
+                </div>
+                <div class="content-card">
+                    <h3>Student Ratings & Feedback</h3>
+                    <table class="history-table">
+                        <thead><tr><th>Student</th><th>Rating</th><th>Comment</th></tr></thead>
+                        <tbody>${DB.foodRatings.map(r => `<tr><td>${r.student}</td><td><i class="fa-solid fa-star" style="color:var(--warning)"></i> ${r.rating}</td><td>${r.comment}</td></tr>`).join('')}</tbody>
+                    </table>
+                </div>`;
+        }
+        else if(pageId === 'w-stay') {
+            header.innerText = 'Stay Management';
+            const renderCat = (cat) => {
+                const items = DB.complaints.filter(c => c.cat === cat);
+                return `<div class="cat-card"><div class="cat-title">${cat} <span style="background:#e0f2fe; padding:2px 8px; border-radius:10px; font-size:0.8rem;">${items.length}</span></div><ul class="cat-list">${items.length === 0 ? '<li class="cat-item" style="color:#aaa;">No issues</li>' : items.map(i => `<li class="cat-item"><strong>${i.id}</strong>: ${i.desc}</li>`).join('')}</ul></div>`;
+            };
+            content.innerHTML = `
+                <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="stat-card"><div class="stat-header"><span class="stat-title">Overall Stay Rating</span><div class="stat-icon icon-purple"><i class="fa-solid fa-star"></i></div></div><div class="stat-value">4.5 / 5</div></div>
+                    <div class="stat-card"><div class="stat-header"><span class="stat-title">Students Present</span><div class="stat-icon icon-blue"><i class="fa-solid fa-users"></i></div></div><div class="stat-value">420</div></div>
+                </div>
+                <div class="content-card"><h3>Categorized Complaints</h3><div class="cat-grid">${renderCat('Plumbing')}${renderCat('Electrical')}${renderCat('Carpentry')}${renderCat('Furniture')}${renderCat('other')}</div></div>
+                <div class="dashboard-split">
+                    <div class="content-card"><h3>Attendance Register</h3><table class="history-table"><thead><tr><th>Student</th><th>Mark Attendance</th></tr></thead><tbody>${DB.students.map(s => `<tr><td>${s}</td><td><button class="btn-outline" onclick="this.style.background='var(--success)'; this.style.color='white'; this.innerText='Present'">P</button> <button class="btn-outline" onclick="this.style.background='var(--danger)'; this.style.color='white'; this.innerText='Absent'">A</button></td></tr>`).join('')}</tbody></table></div>
+                    <div class="content-card"><h3>Stay Feedback</h3><ul class="cat-list">${DB.stayRatings.map(r => `<li class="cat-item"><strong>${r.student}</strong>: ${r.comment} (${r.rating}★)</li>`).join('')}</ul></div>
+                </div>`;
+        }
+        else if(pageId === 'w-leaves') {
+            header.innerText = 'Leave Requests';
+            const pending = DB.leaves.filter(l => l.status === 'Pending');
+            content.innerHTML = `<div class="content-card"><h3>Pending Requests</h3>${pending.length === 0 ? '<p>No pending requests</p>' : pending.map(l => `<div style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;"><div><strong>${l.student}</strong><br><small>${l.reason} (${l.date})</small></div><button class="btn-primary" style="width:auto; background:var(--success)" onclick="approveLeave(${l.id})">Approve & Gen OTP</button></div>`).join('')}</div>`;
+        }
+        else if(pageId === 'w-dashboard') { header.innerText = 'Warden Overview'; content.innerHTML = `<div class="stats-grid"><div class="stat-card"><span class="stat-title">Leaves</span><div class="stat-value">5</div></div></div>`; }
+        else if(pageId === 'w-health') {
+            header.innerText = 'Medical Requests';
+            content.innerHTML = `
+                <div class="content-card"><h3>Requests</h3>
+                    <table class="history-table">
+                        <thead><tr><th>Student</th><th>Medicine</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody>${DB.medRequests.map((r, i) => `
+                            <tr>
+                                <td>${r.student}</td><td>${r.med}</td><td>${r.date}</td>
+                                <td>${r.status === 'Pending' ? `<button class="btn-primary" style="width:auto; padding:5px 10px; font-size:0.8rem;" onclick="approveMed(${i})">Approve</button>` : `<span class="med-badge med-avail">${r.status}</span>`}</td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+        }
+        
+        // --- OTHER ROLES ---
+        else if(pageId === 'sec-verify') { header.innerText = 'Gate Security'; content.innerHTML = `<div class="content-card" style="text-align:center;"><input type="text" placeholder="Enter OTP" style="text-align:center; font-size:1.5rem;"><button class="btn-primary" onclick="Swal.fire('Verified','Allowed','success')">Verify</button></div>`; }
+    }
+
+    // --- LOGIC FUNCTIONS ---
+    function showAnnouncements() {
+        let html = DB.announcements.map(a => `<div style="border-left: 4px solid var(--primary); padding: 10px; background: #f9fafb; margin-bottom: 10px;"><strong>${a.title}</strong><br><small>${a.desc}</small></div>`).join('');
+        Swal.fire({ title: '📢 Announcements', html: html, showCloseButton: true, showConfirmButton: false });
+    }
+
+    function rateMess(star) {
+        currentRating = star;
+        for(let i=1; i<=5; i++) { document.getElementById(`star${i}`).classList.toggle('active', i <= star); }
+    }
+    function submitMess() {
+        if(currentRating === 0) return Swal.fire('Error', 'Select a star', 'error');
+        DB.activities.unshift({ type: 'Mess', desc: `Rated Food ${currentRating}/5`, date: 'Just now', status: 'Submitted' });
+        Swal.fire('Success', 'Feedback Recorded', 'success');
+        navigate('s-dashboard');
+    }
+
+    function submitComplaint() {
+        let cat = document.getElementById('compCat').value;
+        if(cat === 'other') cat = document.getElementById('otherCatInput').value;
+        const desc = document.getElementById('compDesc').value;
+        if(!desc) return;
+        DB.complaints.push({ id: Date.now(), cat: cat, desc: desc, status: 'Pending' });
+        DB.activities.unshift({ type: 'Complaint', desc: `Filed: ${cat}`, date: 'Just now', status: 'Pending' });
+        Swal.fire('Success', 'Lodged', 'success');
+        navigate('s-dashboard');
+    }
+
+    function applyLeave() {
+        const d = document.getElementById('leaveDate').value;
+        const r = document.getElementById('leaveReason').value;
+        if(!d || !r) return Swal.fire('Error','Fill details','error');
+        DB.leaves.push({ id: Date.now(), student: DB.user.name, reason: r, date: d, status: 'Pending', otp: null });
+        DB.activities.unshift({ type: 'Leave', desc: `Applied for ${d}`, date: 'Just now', status: 'Pending' });
+        Swal.fire('Sent','Waiting for Warden','success');
+        navigate('s-dashboard');
+    }
+    
+    function approveLeave(id) {
+        const l = DB.leaves.find(x => x.id === id);
+        l.status = 'Approved';
+        l.otp = Math.floor(1000 + Math.random()*9000);
+        Swal.fire('Approved',`OTP: ${l.otp}`,'success');
+        navigate('w-leaves');
+    }
+
+    function requestMedicine() {
+        const m = document.getElementById('reqMedName').value;
+        if(!m) return;
+        DB.medRequests.push({ student: DB.user.name, med: m, status: 'Pending' });
+        Swal.fire('Requested','Warden notified','success');
+    }
+
+    function approveMed(i) {
+        DB.medRequests[i].status = 'Ordered';
+        navigate('w-health');
+    }
+
+    function checkOther(s) { document.getElementById('otherCatInput').classList.toggle('hidden', s.value !== 'other'); }
+
+    // --- DASHBOARD RENDERER ---
+    function renderStudentDash() {
+        return `
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-header"><span class="stat-title">Complaints</span><div class="stat-icon icon-orange"><i class="fa-solid fa-circle-exclamation"></i></div></div><div class="stat-value">${DB.complaints.length}</div></div>
+                <div class="stat-card"><div class="stat-header"><span class="stat-title">Leaves</span><div class="stat-icon icon-green"><i class="fa-regular fa-circle-check"></i></div></div><div class="stat-value">5</div></div>
+                <div class="stat-card"><div class="stat-header"><span class="stat-title">Mess Rating</span><div class="stat-icon icon-blue"><i class="fa-solid fa-utensils"></i></div></div><div class="stat-value">4.2</div></div>
+            </div>
+            
+            <div class="content-card">
+                <h3 style="margin-bottom: 1rem;">Live Activity History</h3>
+                <table class="history-table">
+                    <thead><tr><th>Type</th><th>Description</th><th>Time</th><th>Status</th></tr></thead>
+                    <tbody>
+                        ${DB.activities.map(act => `
+                            <tr>
+                                <td><span style="font-weight:600;">${act.type}</span></td>
+                                <td>${act.desc}</td>
+                                <td style="color:var(--text-light);">${act.date}</td>
+                                <td><span class="status-badge" style="background:${act.status==='Approved'||act.status==='Submitted'?'#ecfdf5':'#fffbeb'}; color:${act.status==='Approved'||act.status==='Submitted'?'var(--success)':'var(--warning)'}">${act.status}</span></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>`;
+    }
+</script>
+</body>
+</html>
